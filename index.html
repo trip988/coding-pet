@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Coding Pet</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f5f5f0;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+    .wrap {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 1.5rem 1.25rem;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+    h1 { font-size: 18px; font-weight: 600; color: #1a1a1a; text-align: center; margin-bottom: 0.25rem; }
+    .pet-stage { text-align: center; padding: 1rem 0 0.5rem; }
+    .pet-name { font-size: 17px; font-weight: 600; color: #1a1a1a; margin-top: 0.6rem; }
+    .pet-level { font-size: 12px; color: #888; margin-top: 3px; }
+    .mood-bubble { font-size: 12px; color: #888; text-align: center; font-style: italic; min-height: 18px; margin: 0.4rem 0 1rem; }
+    .xp-bar-wrap { margin-bottom: 1.25rem; }
+    .xp-label { display: flex; justify-content: space-between; font-size: 11px; color: #888; margin-bottom: 5px; }
+    .xp-track { height: 7px; background: #f0f0ee; border-radius: 4px; overflow: hidden; border: 0.5px solid #e0e0d8; }
+    .xp-fill { height: 100%; background: #378ADD; border-radius: 4px; transition: width 0.5s ease; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 1.25rem; }
+    .stat-card { background: #f7f7f4; border-radius: 8px; padding: 0.6rem 0.4rem; text-align: center; }
+    .stat-val { font-size: 18px; font-weight: 600; color: #1a1a1a; }
+    .stat-lbl { font-size: 10px; color: #888; margin-top: 2px; line-height: 1.3; }
+    .section-title { font-size: 11px; color: #999; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 0.75rem; }
+    .action-btn {
+      padding: 0.55rem 0.75rem; font-size: 12px; border-radius: 8px;
+      border: 0.5px solid #ddd; background: #fff; color: #1a1a1a;
+      cursor: pointer; display: flex; align-items: center; gap: 8px;
+      transition: background 0.12s; text-align: left;
+    }
+    .action-btn:hover { background: #f7f7f4; }
+    .action-btn .icon {
+      width: 24px; height: 24px; border-radius: 6px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; flex-shrink: 0;
+    }
+    .btn-text { display: flex; flex-direction: column; gap: 1px; }
+    .btn-sub { font-size: 10px; color: #999; }
+    .skill-section { margin: 1rem 0 1.25rem; }
+    .skill-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .skill-tag {
+      font-size: 11px; padding: 3px 10px; border-radius: 20px;
+      border: 0.5px solid #e0e0d8; color: #888; background: #f7f7f4;
+    }
+    .skill-tag.new { background: #E6F1FB; color: #185FA5; border-color: #B5D4F4; }
+    .skill-input-row { display: flex; gap: 8px; margin-bottom: 0.75rem; }
+    .skill-input-row input {
+      flex: 1; font-size: 12px; padding: 0.45rem 0.7rem;
+      border-radius: 8px; border: 0.5px solid #ddd;
+      background: #fff; color: #1a1a1a; outline: none;
+    }
+    .skill-input-row input:focus { border-color: #378ADD; }
+    .skill-input-row button {
+      font-size: 12px; padding: 0.45rem 0.85rem; border-radius: 8px;
+      border: 0.5px solid #ddd; background: #fff; color: #1a1a1a;
+      cursor: pointer; white-space: nowrap;
+    }
+    .skill-input-row button:hover { background: #f7f7f4; }
+    .ext-tip {
+      font-size: 11px; color: #666; background: #f7f7f4;
+      border-radius: 8px; padding: 0.5rem 0.75rem;
+      margin-bottom: 1.25rem; border: 0.5px solid #e8e8e4;
+    }
+    .ext-tip strong { font-weight: 600; color: #1a1a1a; }
+    .log-section { border-top: 0.5px solid #eee; padding-top: 0.75rem; }
+    .log-entry {
+      font-size: 11px; color: #888; padding: 4px 0;
+      border-bottom: 0.5px solid #f0f0ee;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .log-entry:last-child { border-bottom: none; }
+    .log-xp { font-size: 10px; color: #bbb; }
+    .toast {
+      font-size: 12px; text-align: center; padding: 5px 12px;
+      border-radius: 8px; background: #E6F1FB; color: #185FA5;
+      margin-bottom: 0.75rem; opacity: 0; transition: opacity 0.3s;
+      min-height: 28px; display: flex; align-items: center; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>My Coding Pet</h1>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="pet-stage">
+    <svg id="petSvg" width="130" height="130" viewBox="0 0 130 130" style="display:block;margin:0 auto;"></svg>
+    <div class="pet-name" id="petName">Byteling</div>
+    <div class="pet-level" id="petLevel">Level 1 · Hatchling</div>
+  </div>
+
+  <div class="mood-bubble" id="moodBubble">Open VS Code and feed me knowledge...</div>
+
+  <div class="xp-bar-wrap">
+    <div class="xp-label"><span>XP to next level</span><span id="xpLabel">0 / 100</span></div>
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-val" id="statSkills">0</div><div class="stat-lbl">things learned</div></div>
+    <div class="stat-card"><div class="stat-val" id="statSessions">0</div><div class="stat-lbl">VS Code sessions</div></div>
+    <div class="stat-card"><div class="stat-val" id="statStreak">0</div><div class="stat-lbl">day streak</div></div>
+    <div class="stat-card"><div class="stat-val" id="statProjects">0</div><div class="stat-lbl">projects</div></div>
+  </div>
+
+  <div class="ext-tip">
+    <strong>VS Code tip:</strong> <span id="tipText">Press Ctrl+P (Cmd+P) to fuzzy-find any file instantly.</span>
+  </div>
+
+  <div class="section-title">Log your activity</div>
+  <div class="actions">
+    <button class="action-btn" onclick="logActivity('learn')">
+      <span class="icon" style="background:#E6F1FB;color:#185FA5;">★</span>
+      <span class="btn-text"><span>Learned something new</span><span class="btn-sub">+40 XP — biggest reward</span></span>
+    </button>
+    <button class="action-btn" onclick="logActivity('session')">
+      <span class="icon" style="background:#EEEDFE;color:#534AB7;">{ }</span>
+      <span class="btn-text"><span>VS Code session</span><span class="btn-sub">+20 XP</span></span>
+    </button>
+    <button class="action-btn" onclick="logActivity('project')">
+      <span class="icon" style="background:#EAF3DE;color:#3B6D11;">✓</span>
+      <span class="btn-text"><span>Finished a project</span><span class="btn-sub">+60 XP</span></span>
+    </button>
+    <button class="action-btn" onclick="logActivity('streak')">
+      <span class="icon" style="background:#FAEEDA;color:#854F0B;">↑</span>
+      <span class="btn-text"><span>Daily check-in</span><span class="btn-sub">+10 XP · keep streak</span></span>
+    </button>
+  </div>
+
+  <div class="skill-section">
+    <div class="section-title">What did you learn today?</div>
+    <div class="skill-input-row">
+      <input type="text" id="skillInput" placeholder="e.g. async/await, Flexbox, Git rebase..." maxlength="40" />
+      <button onclick="addSkill()">Add skill</button>
+    </div>
+    <div class="skill-list" id="skillList">
+      <span class="skill-tag" style="font-style:italic;">No skills yet — add your first!</span>
+    </div>
+  </div>
+
+  <div class="log-section">
+    <div class="section-title" style="margin-bottom:0.5rem;">Recent activity</div>
+    <div id="logList"><div class="log-entry">No activity yet</div></div>
+  </div>
+</div>
+
+<script>
+const LEVELS = [
+  { name:"Hatchling",    xpNeeded:100,      stage:0 },
+  { name:"Curious Pup",  xpNeeded:200,      stage:1 },
+  { name:"Debug Sprite", xpNeeded:400,      stage:2 },
+  { name:"Logic Beast",  xpNeeded:800,      stage:3 },
+  { name:"Code Dragon",  xpNeeded:Infinity, stage:4 },
+];
+const XP     = { learn:40, session:20, project:60, streak:10 };
+const LABELS = { learn:"Learned something", session:"VS Code session", project:"Project done", streak:"Daily check-in" };
+const MOODS  = {
+  learn:  ["My brain just grew! Feed me more!", "Knowledge is my favorite snack.", "I can feel the neurons connecting!", "Curiosity XP — the best kind!"],
+  session:["Another session in the books!", "Code was written. I felt it.", "VS Code = my happy place.", "Those keystrokes gave me life."],
+  project:["WE SHIPPED. I am thriving.", "Project complete — legendary!", "Another one in the portfolio!", "I leveled up with that one."],
+  streak: ["Streak maintained. Proud of you.", "Consistency is power.", "Daily coding habit: active.", "One more day — keep going!"],
+};
+const TIPS = [
+  "Press Ctrl+P (Cmd+P) to fuzzy-find any file instantly.",
+  "Ctrl+` opens the built-in terminal without leaving VS Code.",
+  "Multi-cursor magic: Alt+Click to place multiple cursors at once.",
+  "Ctrl+Shift+P opens the command palette — your Swiss army knife.",
+  "F2 renames a symbol everywhere in the project at once.",
+  "Ctrl+D selects the next occurrence of the current word.",
+  "Shift+Alt+F auto-formats your entire file.",
+  "Ctrl+/ toggles line comments — works on selections too.",
+  "Breadcrumbs (View > Breadcrumbs) shows where you are in a file.",
+  "Zen Mode (Ctrl+K Z) hides everything for deep focus.",
+];
+
+let state = { xp:0, level:0, streak:0, sessions:0, projects:0, skills:[], log:[], tipIdx:0 };
+
+function getLevel(xp) {
+  let cum = 0;
+  for (let i = 0; i < LEVELS.length; i++) { cum += LEVELS[i].xpNeeded; if (xp < cum) return i; }
+  return LEVELS.length - 1;
+}
+function getLevelStartXp(lvl) {
+  let c = 0; for (let i = 0; i < lvl; i++) c += LEVELS[i].xpNeeded; return c;
+}
+
+function drawPet(stage) {
+  const svg = document.getElementById("petSvg");
+  const cx = 65, cy = 65;
+  const palettes = ["#B5D4F4","#9FE1CB","#CECBF6","#FAC775","#F0997B"];
+  const col = palettes[Math.min(stage, 4)];
+  const sz  = [26, 34, 42, 50, 60][Math.min(stage, 4)];
+  let html = "";
+  if (stage === 0) {
+    html = `<ellipse cx="${cx}" cy="${cy+5}" rx="${sz}" ry="${sz*1.15}" fill="${col}"/>
+    <ellipse cx="${cx-7}" cy="${cy-3}" rx="4" ry="5" fill="rgba(255,255,255,0.35)"/>
+    <circle cx="${cx}" cy="${cy+8}" r="3" fill="rgba(255,255,255,0.2)"/>`;
+  } else if (stage === 1) {
+    html = `<circle cx="${cx}" cy="${cy+3}" r="${sz}" fill="${col}"/>
+    <ellipse cx="${cx-sz*0.6}" cy="${cy-sz*0.35}" rx="${sz*0.27}" ry="${sz*0.36}" fill="${col}"/>
+    <ellipse cx="${cx+sz*0.6}" cy="${cy-sz*0.35}" rx="${sz*0.27}" ry="${sz*0.36}" fill="${col}"/>
+    <circle cx="${cx-10}" cy="${cy+1}" r="4" fill="rgba(255,255,255,0.5)"/>
+    <circle cx="${cx+10}" cy="${cy+1}" r="4" fill="rgba(255,255,255,0.5)"/>
+    <circle cx="${cx-9}" cy="${cy+1}" r="2" fill="#222"/>
+    <circle cx="${cx+9}" cy="${cy+1}" r="2" fill="#222"/>
+    <path d="M${cx-5} ${cy+11} Q${cx} ${cy+16} ${cx+5} ${cy+11}" stroke="#888" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  } else if (stage === 2) {
+    html = `<ellipse cx="${cx}" cy="${cy+3}" rx="${sz}" ry="${sz*0.85}" fill="${col}"/>
+    <ellipse cx="${cx-sz*0.7}" cy="${cy-sz*0.55}" rx="${sz*0.2}" ry="${sz*0.3}" fill="${col}"/>
+    <ellipse cx="${cx+sz*0.7}" cy="${cy-sz*0.55}" rx="${sz*0.2}" ry="${sz*0.3}" fill="${col}"/>
+    <rect x="${cx-16}" y="${cy-8}" width="10" height="7" rx="2" fill="rgba(255,255,255,0.6)"/>
+    <rect x="${cx+6}" y="${cy-8}" width="10" height="7" rx="2" fill="rgba(255,255,255,0.6)"/>
+    <circle cx="${cx-11}" cy="${cy-4}" r="2.5" fill="#222"/>
+    <circle cx="${cx+11}" cy="${cy-4}" r="2.5" fill="#222"/>
+    <path d="M${cx-6} ${cy+10} Q${cx} ${cy+17} ${cx+6} ${cy+10}" stroke="#888" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    <rect x="${cx-10}" y="${cy+16}" width="20" height="5" rx="2" fill="rgba(255,255,255,0.25)"/>`;
+  } else if (stage === 3) {
+    html = `<ellipse cx="${cx}" cy="${cy+5}" rx="${sz}" ry="${sz*0.78}" fill="${col}"/>
+    <ellipse cx="${cx}" cy="${cy-sz*0.15}" rx="${sz*0.65}" ry="${sz*0.5}" fill="${col}"/>
+    <polygon points="${cx-sz*0.55},${cy-sz*0.45} ${cx-sz*0.85},${cy-sz} ${cx-sz*0.25},${cy-sz*0.6}" fill="${col}"/>
+    <polygon points="${cx+sz*0.55},${cy-sz*0.45} ${cx+sz*0.85},${cy-sz} ${cx+sz*0.25},${cy-sz*0.6}" fill="${col}"/>
+    <circle cx="${cx-15}" cy="${cy-3}" r="5.5" fill="rgba(255,255,255,0.5)"/>
+    <circle cx="${cx+15}" cy="${cy-3}" r="5.5" fill="rgba(255,255,255,0.5)"/>
+    <circle cx="${cx-14}" cy="${cy-2}" r="2.5" fill="#111"/>
+    <circle cx="${cx+14}" cy="${cy-2}" r="2.5" fill="#111"/>
+    <circle cx="${cx-13}" cy="${cy-3}" r="1" fill="white"/>
+    <circle cx="${cx+13}" cy="${cy-3}" r="1" fill="white"/>
+    <path d="M${cx-7} ${cy+8} Q${cx} ${cy+16} ${cx+7} ${cy+8}" stroke="#777" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+  } else {
+    html = `<ellipse cx="${cx}" cy="${cy+8}" rx="${sz}" ry="${sz*0.72}" fill="${col}"/>
+    <ellipse cx="${cx}" cy="${cy-8}" rx="${sz*0.72}" ry="${sz*0.5}" fill="${col}"/>
+    <polygon points="${cx-sz*0.65},${cy-sz*0.65} ${cx-sz*1.05},${cy-sz*1.3} ${cx-sz*0.18},${cy-sz*0.8}" fill="${col}"/>
+    <polygon points="${cx+sz*0.65},${cy-sz*0.65} ${cx+sz*1.05},${cy-sz*1.3} ${cx+sz*0.18},${cy-sz*0.8}" fill="${col}"/>
+    <circle cx="${cx-17}" cy="${cy-7}" r="7" fill="rgba(255,255,255,0.55)"/>
+    <circle cx="${cx+17}" cy="${cy-7}" r="7" fill="rgba(255,255,255,0.55)"/>
+    <circle cx="${cx-16}" cy="${cy-6}" r="3.5" fill="#080808"/>
+    <circle cx="${cx+16}" cy="${cy-6}" r="3.5" fill="#080808"/>
+    <circle cx="${cx-15}" cy="${cy-7}" r="1.2" fill="white"/>
+    <circle cx="${cx+15}" cy="${cy-7}" r="1.2" fill="white"/>
+    <path d="M${cx-8} ${cy+7} Q${cx} ${cy+16} ${cx+8} ${cy+7}" stroke="#888" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  }
+  svg.innerHTML = html;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.style.opacity = "1";
+  setTimeout(() => { t.style.opacity = "0"; }, 2800);
+}
+
+function render() {
+  const lvlIdx   = getLevel(state.xp);
+  const lvl      = LEVELS[lvlIdx];
+  const startXp  = getLevelStartXp(lvlIdx);
+  const pct      = lvlIdx < LEVELS.length - 1
+    ? Math.min(100, Math.round(((state.xp - startXp) / lvl.xpNeeded) * 100))
+    : 100;
+
+  document.getElementById("petLevel").textContent   = `Level ${lvlIdx + 1} · ${lvl.name}`;
+  document.getElementById("xpLabel").textContent    = lvlIdx < LEVELS.length - 1
+    ? `${state.xp - startXp} / ${lvl.xpNeeded}` : "MAX LEVEL";
+  document.getElementById("xpFill").style.width     = pct + "%";
+  document.getElementById("statSkills").textContent  = state.skills.length;
+  document.getElementById("statSessions").textContent = state.sessions;
+  document.getElementById("statStreak").textContent  = state.streak;
+  document.getElementById("statProjects").textContent = state.projects;
+
+  drawPet(lvl.stage);
+
+  const skillEl = document.getElementById("skillList");
+  if (state.skills.length === 0) {
+    skillEl.innerHTML = `<span class="skill-tag" style="font-style:italic;">No skills yet — add your first!</span>`;
+  } else {
+    skillEl.innerHTML = state.skills.slice(-12).reverse().map((s, i) =>
+      `<span class="skill-tag${i < 3 ? ' new' : ''}">${s}</span>`
+    ).join("");
+  }
+
+  const logEl = document.getElementById("logList");
+  if (state.log.length === 0) {
+    logEl.innerHTML = `<div class="log-entry">No activity yet</div>`;
+  } else {
+    logEl.innerHTML = state.log.slice(-6).reverse().map(e =>
+      `<div class="log-entry"><span>${e.label}${e.skill ? ' — <em>' + e.skill + '</em>' : ''}</span><span class="log-xp">+${e.xp} XP · ${e.time}</span></div>`
+    ).join("");
+  }
+
+  document.getElementById("tipText").textContent = TIPS[state.tipIdx % TIPS.length];
+  localStorage.setItem("coding_pet_save", JSON.stringify(state));
+}
+
+function logActivity(type) {
+  const oldLvl = getLevel(state.xp);
+  state.xp += XP[type];
+  if (type === "session") state.sessions++;
+  if (type === "project") state.projects++;
+  if (type === "streak")  { state.streak++; state.tipIdx++; }
+  const now = new Date();
+  state.log.push({ label: LABELS[type], xp: XP[type], time: now.toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }) });
+  const moods = MOODS[type];
+  document.getElementById("moodBubble").textContent = moods[Math.floor(Math.random() * moods.length)];
+  const newLvl = getLevel(state.xp);
+  if (newLvl > oldLvl) showToast(`Level up! Now a ${LEVELS[newLvl].name} 🎉`);
+  else showToast(`+${XP[type]} XP earned!`);
+  render();
+}
+
+function addSkill() {
+  const input = document.getElementById("skillInput");
+  const val   = input.value.trim();
+  if (!val) return;
+  const oldLvl = getLevel(state.xp);
+  state.xp += XP.learn;
+  state.skills.push(val);
+  const now = new Date();
+  state.log.push({ label:"Learned something", skill:val, xp:XP.learn, time:now.toLocaleTimeString([], { hour:"2-digit", minute:"2-digit" }) });
+  document.getElementById("moodBubble").textContent = MOODS.learn[Math.floor(Math.random() * MOODS.learn.length)];
+  const newLvl = getLevel(state.xp);
+  if (newLvl > oldLvl) showToast(`Level up! Now a ${LEVELS[newLvl].name} 🎉`);
+  else showToast(`Skill unlocked: ${val} · +${XP.learn} XP`);
+  input.value = "";
+  render();
+}
+
+document.getElementById("skillInput").addEventListener("keydown", e => { if (e.key === "Enter") addSkill(); });
+
+function init() {
+  try {
+    const saved = localStorage.getItem("coding_pet_save");
+    if (saved) state = JSON.parse(saved);
+  } catch(e) {}
+  render();
+}
+init();
+</script>
+</body>
+</html>
